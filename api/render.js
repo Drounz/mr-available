@@ -43,7 +43,8 @@ module.exports = async (req, res) => {
 
   try {
     const products = await fetchProducts();
-    const rendered = injectProducts(html, products);
+    const heroImageUrl = await fetchHomeHeroImage();
+    const rendered = injectProducts(html, products, heroImageUrl);
     res.setHeader("content-type", "text/html; charset=utf-8");
     res.setHeader("cache-control", "public, max-age=0, s-maxage=300, stale-while-revalidate=600");
     res.status(200).send(rendered);
@@ -80,6 +81,32 @@ async function fetchProducts() {
       description: String(r.description || ""),
     }))
     .filter((p) => p.id && p.name);
+}
+
+// Best-effort: the og:image/twitter:image come from the same admin-managed
+// homepage hero photo index.html's renderHomeHero() uses (personas table,
+// key='home-hero'), not a fabricated asset. Social/link-preview crawlers
+// don't execute JS any more than GPTBot/ClaudeBot do, so this has to be
+// injected server-side same as the product grid. Swallows its own errors
+// and returns "" on any failure (including the env vars being unset) —
+// a missing hero photo just means no og:image, never a broken one, and it
+// must never take down the primary product pre-render above it.
+async function fetchHomeHeroImage() {
+  try {
+    if (!SUPABASE_URL || !SUPABASE_ANON_KEY) return "";
+    const url = `${SUPABASE_URL}/rest/v1/personas?select=hero_image_url&key=eq.home-hero`;
+    const resp = await fetch(url, {
+      headers: {
+        apikey: SUPABASE_ANON_KEY,
+        Authorization: `Bearer ${SUPABASE_ANON_KEY}`,
+      },
+    });
+    if (!resp.ok) return "";
+    const rows = await resp.json();
+    return String((rows && rows[0] && rows[0].hero_image_url) || "").trim();
+  } catch (err) {
+    return "";
+  }
 }
 
 function naira(n) {
@@ -211,14 +238,36 @@ function buildJsonLd(products) {
   );
 }
 
-function injectProducts(html, products) {
+function buildOgImageTags(heroImageUrl) {
+  if (!heroImageUrl) return "";
+  const url = escapeHtml(heroImageUrl);
+  return (
+    `<meta property="og:image" content="${url}" />\n` +
+    `<meta name="twitter:image" content="${url}" />`
+  );
+}
+
+function injectProducts(html, products, heroImageUrl) {
   const productsHtml = products.map(cardHtml).join("");
   const jsonLd = buildJsonLd(products);
+  const ogImageTags = buildOgImageTags(heroImageUrl);
 
   let out = html.replace(
     '<div class="grid" id="grid"></div>',
     `<div class="grid" id="grid">${productsHtml}</div>`
   );
+  if (ogImageTags) {
+    // No og:image tag exists in the static HTML (there's no asset to point
+    // it at by default — see CLAUDE.md), so this adds one rather than
+    // replacing one. Twitter's card type only pays off with an image, so
+    // it's upgraded from "summary" to "summary_large_image" only here, in
+    // lockstep with actually having one to show.
+    out = out.replace(
+      '<meta name="twitter:card" content="summary" />',
+      '<meta name="twitter:card" content="summary_large_image" />'
+    );
+    out = out.replace("</head>", `${ogImageTags}\n</head>`);
+  }
   out = out.replace("</head>", `${jsonLd}\n</head>`);
   return out;
 }
