@@ -24,6 +24,8 @@ Credentials come from `SUPABASE_URL`/`SUPABASE_ANON_KEY` environment variables i
 
 `robots.txt` and `sitemap.xml` (repo root, plain static files) explicitly allow the known AI crawlers by name and point at each other. `admin.html` is deliberately left out of both — it's already `noindex, nofollow` via its own meta tag, and listing it in `robots.txt`'s `Disallow` would publish the one thing keeping it obscure (see Security posture: URL secrecy is a real line of defense for that page, not just convenience).
 
+`index.html`'s `<head>` carries the rest of the on-page SEO: a `<link rel="canonical">` pinned to the bare homepage URL (there's only one real page, so every `?p=`/`?persona=` variant should canonicalize to it, not be treated as separate content), Open Graph and Twitter Card tags (title/description/type/url, no image yet — see Roadmap/no-logo-asset note below), and a `theme-color` meta. These are static and already present in the raw HTML `api/render.js` serves (it only replaces the grid placeholder and injects JSON-LD before `</head>`, leaving the rest of the head untouched), so no separate SSR handling is needed for them. There is still no favicon or app icon anywhere in the repo — no logo/icon source file exists to build one from; add `<link rel="icon">` (and ideally `apple-touch-icon`) once the owner supplies a source image, rather than fabricating a placeholder mark. The `<title>` and every dynamic `document.title` assignment (persona/product pages) use `:` / `|` separators, not an em dash, per the Don'ts below — keep new SEO/meta copy consistent with that.
+
 ## Routing (no server, single file)
 Two "base" pages are toggled by a URL query param, read client-side after `loadProducts()` resolves — no server routing needed on static hosting:
 - default (`/`): the catalogue (`#catalogueView`)
@@ -108,6 +110,7 @@ This table is insert-only from the browser — unlike `products`/`personas`, the
 ## Roadmap (not built yet)
 - Essential / Signature / Bespoke tiers within each persona collection (currently one flat list per persona).
 - Customer accounts and saved orders.
+- A favicon/app icon, and an `og:image` for link previews — blocked on the owner supplying a logo or brand mark; nothing in the repo to build one from, and none should be fabricated.
 
 ## Don'ts
 - Do not invent business claims (no "free shipping", "Stripe payments", "30 days money-back", specific warranty terms) unless the owner confirms them.

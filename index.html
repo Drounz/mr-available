@@ -3,8 +3,18 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>MR AVAILABLE — Home appliances, in stock, order on WhatsApp</title>
+<title>MR AVAILABLE: Home appliances, in stock, order on WhatsApp</title>
 <meta name="description" content="Home appliances and electronics, real stock and fair prices. Build a bundle and order in one tap on WhatsApp." />
+<link rel="canonical" href="https://mravailable.com/" />
+<meta name="theme-color" content="#14213A" />
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="MR AVAILABLE" />
+<meta property="og:title" content="MR AVAILABLE: Home appliances, in stock, order on WhatsApp" />
+<meta property="og:description" content="Home appliances and electronics, real stock and fair prices. Build a bundle and order in one tap on WhatsApp." />
+<meta property="og:url" content="https://mravailable.com/" />
+<meta name="twitter:card" content="summary" />
+<meta name="twitter:title" content="MR AVAILABLE: Home appliances, in stock, order on WhatsApp" />
+<meta name="twitter:description" content="Home appliances and electronics, real stock and fair prices. Build a bundle and order in one tap on WhatsApp." />
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet">
@@ -1030,7 +1040,7 @@ function renderPersonaView(slug){
   const sendBtn=document.getElementById("personaSendBtn");
   sendBtn.classList.toggle("hidden",list.length===0);
   if(list.length) sendBtn.href=personaBundleMsg(list,meta);
-  document.title=(meta?meta.title:slug)+" — MR AVAILABLE";
+  document.title=(meta?meta.title:slug)+" | MR AVAILABLE";
 }
 
 function renderBrandWall(){
@@ -1093,7 +1103,7 @@ function renderDetail(id){
   document.getElementById("pdWaBtn").href=detailMsg(p);
   document.getElementById("pdAddBtn").onclick=()=>add(p.id);
   document.getElementById("pdCopyBtn").onclick=()=>copyLink(p.id);
-  document.title=p.name+" — MR AVAILABLE";
+  document.title=p.name+" | MR AVAILABLE";
 }
 
 (async function(){
